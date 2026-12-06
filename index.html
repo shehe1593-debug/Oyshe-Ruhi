@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
+<title>Private Chat</title>
+<style>
+:root{--hd:#075e54;--bg:#ece5dd;--me:#dcf8c6;--ot:#fff;--tx:#111b21;--mu:#667781;--ac:#25d366;--card:#fff;--bd:#d1d7db}
+@media(prefers-color-scheme:dark){:root{--hd:#1f2c34;--bg:#0b141a;--me:#005c4b;--ot:#202c33;--tx:#e9edef;--mu:#8696a0;--card:#111b21;--bd:#2a3942}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);height:100dvh}
+[hidden]{display:none!important}
+#lg{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(var(--hd) 36%,var(--bg) 36%)}
+.box{width:100%;max-width:380px;background:var(--card);border-radius:18px;padding:26px 22px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.box h1{margin:0 0 4px;text-align:center;color:var(--ac);font-size:1.6rem}
+.box p{margin:0 0 16px;text-align:center;color:var(--mu);font-size:.9rem}
+.box input{width:100%;padding:13px;margin:6px 0;border:2px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);font:inherit}
+.box input:focus{outline:0;border-color:var(--ac)}
+.box button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:var(--hd);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#er{color:#dc2626;font-size:.88rem;min-height:1.2em;margin-top:8px}
+#ch{height:100%;display:flex;flex-direction:column}
+header{background:var(--hd);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+header div{flex:1;min-width:0}header b{display:block;font-size:1.05rem}header small{opacity:.8;font-size:.75rem}
+header button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer}
+#bx{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(rgba(128,128,128,.12) 1px,transparent 1px);background-size:18px 18px}
+.m{max-width:80%;padding:7px 10px 4px;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.15);word-break:break-word}
+.me{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.ot{align-self:flex-start;background:var(--ot);border-top-left-radius:2px}
+.m small{display:block;text-align:right;font-size:.66rem;color:var(--mu);margin-top:2px}
+.tx{white-space:pre-wrap}
+.pic{display:block;max-width:100%;max-height:300px;border-radius:8px;cursor:pointer}
+.vb{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--tx);padding:2px 0;cursor:pointer;min-width:190px}
+.vb i{font-style:normal;background:var(--ac);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.wv{display:flex;align-items:center;gap:2px;flex:1}.wv u{width:2px;background:var(--mu);border-radius:2px}
+.vt{font-size:.82rem;color:var(--mu)}
+#qk{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:var(--bg);border-top:1px solid var(--bd)}
+#qk button{flex:none;border:1px solid var(--ac);background:var(--card);color:var(--tx);border-radius:18px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+#qk button:active{background:var(--ac);color:#fff}
+footer{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.ic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;flex:none}
+#tx{flex:1;resize:none;border:0;border-radius:22px;padding:11px 15px;font:inherit;background:var(--card);color:var(--tx);max-height:110px}
+#tx:focus{outline:0}
+#sd{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--hd);color:#fff;font-size:1.1rem;cursor:pointer}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:5}
+#vw img{max-width:100%;max-height:100%}
+#to{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;z-index:6;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<section id="lg">
+  <div class="box">
+    <h1>💬 Private Chat</h1>
+    <p>Only people who know the same secret PIN can enter.</p>
+    <input id="nm" placeholder="Your name" maxlength="20" autocomplete="off">
+    <input id="pn" type="password" placeholder="Secret PIN (min 6 characters)" autocomplete="off">
+    <button id="en">Enter chat</button>
+    <div id="er"></div>
+  </div>
+</section>
+
+<section id="ch" hidden>
+  <header><div><b id="tt">Waiting for partner…</b><small id="ss">Connecting…</small></div><button id="cl" title="Delete whole chat">🗑️</button><button id="lo" title="Log out">⎋</button></header>
+  <main id="bx"></main>
+  <div id="qk"></div>
+  <footer><label class="ic">📎<input id="im" type="file" accept="image/*" hidden></label><textarea id="tx" rows="1" placeholder="Type a message"></textarea><button id="sd">➤</button></footer>
+</section>
+<div id="vw" hidden><img alt=""></div>
+<div id="to" hidden></div>
+
+<script>
+const DB='https://oyshe-ruhi-default-rtdb.firebaseio.com';
+
+const BASE=DB.replace(/\/+$/,''),$=s=>document.querySelector(s),QUICK=['Hmm','Ok','Call dio na','Miss you','Kothay aso?'];
+const te=new TextEncoder(),td=new TextDecoder(),seen=new Set();
+let ME,KEY,room,CID,es,ready=false,arm=0;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const toast=m=>{const t=$('#to');t.textContent=m;t.hidden=false;clearTimeout(toast.i);toast.i=setTimeout(()=>t.hidden=true,3200)};
+
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function mkKey(pin){const k=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('pvt-chat-v1'),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,te.encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function unseal(s){const u=unb64(s);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},KEY,u.subarray(12))))}
+
+function speak(t){if(!window.speechSynthesis)return toast('Voice is not supported on this browser.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';u.rate=.95;speechSynthesis.speak(u)}
+function blip(){try{const a=blip.a||(blip.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+
+const err=m=>{$('#er').textContent=m};
+async function enter(name,pin){
+  if(!/^https:\/\/[^\/]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(BASE))return err('Paste your full Firebase Database URL at the top of the script (it looks like https://YOUR-PROJECT-default-rtdb.firebaseio.com).');
+  if(!name.trim())return err('Please enter your name.');
+  if(pin.length<6)return err('PIN must be at least 6 characters.');
+  if(!window.crypto||!crypto.subtle)return err('Please open this app from an https link.');
+  err('');$('#en').disabled=true;ME=name.trim().slice(0,20);
+  KEY=await mkKey(pin);room=(await sha('room:'+pin)).slice(0,40);
+  ls.set('pc-n',ME);ls.set('pc-p',pin);
+  CID=ls.get('pc-id');if(!CID){CID=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('pc-id',CID)}
+  $('#lg').hidden=true;$('#ch').hidden=false;listen();
+}
+$('#en').onclick=()=>enter($('#nm').value,$('#pn').value).catch(e=>{err('Something went wrong. Please try again.');$('#en').disabled=false});
+['#nm','#pn'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')$('#en').click()}));
+$('#lo').onclick=()=>{ls.del('pc-p');if(es)es.close();location.reload()};
+$('#nm').value=ls.get('pc-n')||'';
+if(ls.get('pc-n')&&ls.get('pc-p')){$('#pn').value=ls.get('pc-p');$('#en').click()}
+
+function clearAll(){$('#bx').innerHTML='';seen.clear()}
+function listen(){
+  es=new EventSource(BASE+'/rooms/'+room+'/m.json');
+  es.onopen=()=>{$('#ss').textContent='Connected';setTimeout(()=>ready=true,2500)};
+  es.onerror=()=>{$('#ss').textContent='Reconnecting… (check Firebase URL and rules)'};
+  es.addEventListener('put',e=>{const {path,data}=JSON.parse(e.data);
+    if(path==='/'){if(!data)clearAll();else Object.entries(data).forEach(([k,v])=>add(k,v))}
+    else if(path.split('/').length===2){const k=path.slice(1);if(data)add(k,data);else{[...$('#bx').children].forEach(n=>{if(n._k===k)n.remove()});seen.delete(k)}}});
+  es.addEventListener('patch',e=>{const {data}=JSON.parse(e.data);if(data)Object.entries(data).forEach(([k,v])=>add(k,v))});
+}
+async function add(k,v){
+  if(seen.has(k)||!v||!v.d)return;seen.add(k);
+  let m;try{m=await unseal(v.d)}catch(e){return}
+  m.k=k;m.ts=typeof v.t==='number'?v.t:Date.now();show(m);
+}
+function show(m){
+  const bx=$('#bx'),near=bx.scrollHeight-bx.scrollTop-bx.clientHeight<140,mine=m.c===CID,el=document.createElement('div');
+  el.className='m '+(mine?'me':'ot');el._ts=m.ts;el._k=m.k;
+  if(m.y==='i'){const i=new Image();i.src=m.b;i.className='pic';i.onload=()=>{if(near||mine)bx.scrollTop=bx.scrollHeight};i.onclick=()=>{$('#vw img').src=m.b;$('#vw').hidden=false};el.append(i)}
+  else if(m.y==='v'){const b=document.createElement('button'),l=document.createElement('div');b.className='vb';
+    b.innerHTML='<i>▶</i><span class="wv">'+Array.from({length:18},()=>'<u style="height:'+(6+Math.random()*14|0)+'px"></u>').join('')+'</span>';
+    l.className='vt';l.textContent='🔊 '+m.b;b.onclick=()=>speak(m.b);el.append(b,l)}
+  else{const p=document.createElement('div');p.className='tx';p.textContent=m.b;el.append(p)}
+  const t=document.createElement('small');t.textContent=new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});el.append(t);
+  let n=bx.lastElementChild;while(n&&(n._ts>m.ts||(n._ts===m.ts&&n._k>m.k)))n=n.previousElementSibling;
+  bx.insertBefore(el,n?n.nextSibling:bx.firstChild);
+  if(near||mine)bx.scrollTop=bx.scrollHeight;
+  if(!mine){$('#tt').textContent=m.n||'Partner';if(ready)blip()}
+}
+
+async function send(o){
+  o.c=CID;o.n=ME;
+  const r=await fetch(BASE+'/rooms/'+room+'/m.json',{method:'POST',body:JSON.stringify({d:await seal(o),t:{'.sv':'timestamp'}})});
+  if(!r.ok)throw Error(r.status);
+}
+const go=o=>send(o).catch(()=>toast('Could not send. Check internet, database URL and rules.'));
+const fixh=()=>{const t=$('#tx');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px'};
+$('#tx').addEventListener('input',fixh);
+$('#tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#sd').click()}});
+$('#sd').onclick=()=>{const t=$('#tx').value.trim();if(!t)return;$('#tx').value='';fixh();go({y:'x',b:t})};
+
+QUICK.forEach(t=>{const b=document.createElement('button');b.textContent='🎙️ '+t;b.onclick=()=>{speak(t);go({y:'v',b:t})};$('#qk').append(b)});
+
+function shrink(f){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.6))};
+  im.onerror=rej;im.src=u})}
+$('#im').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Sending photo…');try{go({y:'i',b:await shrink(f)})}catch(x){toast('Could not read this image.')}};
+$('#vw').onclick=()=>{$('#vw').hidden=true};
+
+$('#cl').onclick=async()=>{
+  if(Date.now()-arm>3000){arm=Date.now();return toast('Tap again within 3 seconds to delete the whole chat')}
+  arm=0;try{await fetch(BASE+'/rooms/'+room+'.json',{method:'DELETE'})}catch(e){toast('Could not delete the chat.')}
+};
+</script>
+</body>
+</html>
